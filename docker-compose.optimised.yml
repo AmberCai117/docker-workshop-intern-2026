@@ -1,0 +1,11 @@
+services:
+  app:
+    image: docker-workshop:optimised
+    build:
+      context: .
+      dockerfile: Dockerfile.optimised
+    ports:
+      - "127.0.0.1:${OPTIMISED_PORT:-3001}:3000"
+    environment:
+      PORT: "3000"
+      DATA_DIR: /app/data

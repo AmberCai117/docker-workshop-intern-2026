@@ -1,15 +1,11 @@
-# Deliberately bad: use the full image, not a slim runtime.
 FROM node:24
 WORKDIR /app
 
-# Deliberately bad: any source edit invalidates dependency installation.
 COPY . .
 WORKDIR /app/app
 
-# Deliberately bad: dev dependencies, npm cache, sources and tests stay in the image.
 RUN npm ci && npm run build
 
-# Deliberately bad: data lives only in the container's writable layer.
 ENV DATA_DIR=/app/data
 EXPOSE 3000
 CMD ["node", "dist/server.js"]

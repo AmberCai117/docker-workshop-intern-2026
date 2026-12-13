@@ -46,15 +46,19 @@ Use `docker history docker-workshop:starter` to see which layers are big.
 
 ## 3. Optimize it
 
-Copy the starter, then edit your copy:
+`Dockerfile.optimised` and `docker-compose.optimised.yml` start as copies of
+the starter files. Leave the starter files alone and edit the optimised ones.
 
 ```sh
-cp Dockerfile.starter Dockerfile
-docker build -t docker-workshop:optimized .
+docker build -f Dockerfile.optimised -t docker-workshop:optimised .
+docker compose -f docker-compose.optimised.yml up --build -d   # runs on port 3001
+
+# See exactly what you've changed
+diff Dockerfile.starter Dockerfile.optimised
 ```
 
-Re-run the measurements above with `-f Dockerfile` and
-`docker-workshop:optimized`. Change one thing at a time so you can see what
+Re-run the measurements above with `-f Dockerfile.optimised` and
+`docker-workshop:optimised`. Change one thing at a time so you can see what
 helped.
 
 Things to look into:
@@ -78,7 +82,7 @@ Things to look into:
 ## 4. Check it still works
 
 ```sh
-docker run -d --rm --name check -p 3000:3000 docker-workshop:optimized
+docker run -d --rm --name check -p 3000:3000 docker-workshop:optimised
 curl http://localhost:3000/health
 curl -X POST http://localhost:3000/items -H 'Content-Type: application/json' -d '{"name":"still works"}'
 curl http://localhost:3000/items
@@ -98,5 +102,6 @@ docker rm -f check
 
 ```sh
 docker rm -f speedtest check 2>/dev/null
-docker image rm docker-workshop:starter docker-workshop:optimized
+docker compose -f docker-compose.optimised.yml down
+docker image rm docker-workshop:starter docker-workshop:optimised
 ```
