@@ -23,24 +23,23 @@ If port 3000 is busy, use another port, e.g. `export WORKSHOP_PORT=3001`.
 
 ## 2. Measure the baseline
 
-Write these numbers down. They're what you're trying to beat.
+Run [`measure.sh`](measure.sh) and write the numbers down. They're what
+you're trying to beat.
 
 ```sh
-# Image size
-docker build -f Dockerfile.starter -t docker-workshop:starter .
-docker image ls docker-workshop:starter
-
-# Clean build time
-time docker build --no-cache -f Dockerfile.starter -t docker-workshop:starter .
-
-# Rebuild time after a code change: edit the message in app/src/server.ts, then
-time docker build -f Dockerfile.starter -t docker-workshop:starter .
-
-# Startup time (from `docker run` to /health responding)
-time sh -c 'docker run -d --rm --name speedtest -p 3000:3000 docker-workshop:starter >/dev/null;
-  until curl -sf localhost:3000/health >/dev/null; do sleep 0.1; done'
-docker rm -f speedtest
+./measure.sh starter
 ```
+
+It measures:
+
+- **Image size**
+- **Clean build time:** a build with no cache
+- **Rebuild after a code change:** it temporarily adds a comment to
+  `app/src/server.ts`, rebuilds, then puts the file back
+- **Startup time:** from `docker run` until `/health` responds
+
+Stop the compose app first (`docker compose -f docker-compose.starter.yml down`),
+or pick a free port: `PORT=3005 ./measure.sh starter`.
 
 Use `docker history docker-workshop:starter` to see which layers are big.
 
@@ -57,9 +56,13 @@ docker compose -f docker-compose.optimised.yml up --build -d   # runs on port 30
 diff Dockerfile.starter Dockerfile.optimised
 ```
 
-Re-run the measurements above with `-f Dockerfile.optimised` and
-`docker-workshop:optimised`. Change one thing at a time so you can see what
-helped.
+After each change, measure again and compare with the starter:
+
+```sh
+./measure.sh optimised
+```
+
+Change one thing at a time so you can see what helped.
 
 Things to look into:
 
@@ -101,7 +104,7 @@ docker rm -f check
 ## Cleanup
 
 ```sh
-docker rm -f speedtest check 2>/dev/null
+docker rm -f check 2>/dev/null
 docker compose -f docker-compose.optimised.yml down
 docker image rm docker-workshop:starter docker-workshop:optimised
 ```
