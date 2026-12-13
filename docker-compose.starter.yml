@@ -1,0 +1,12 @@
+services:
+  app:
+    image: docker-workshop:starter
+    build:
+      context: .
+      dockerfile: Dockerfile.starter
+    ports:
+      - "127.0.0.1:${WORKSHOP_PORT:-3000}:3000"
+    environment:
+      PORT: "3000"
+      DATA_DIR: /app/data
+    # Deliberately no data volume, source bind mount, or watch command.
