@@ -1,3 +1,4 @@
+name: docker-workshop-optimised
 services:
   app:
     image: docker-workshop:optimised
