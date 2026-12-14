@@ -1,0 +1,7 @@
+**
+!app/
+!app/package.json
+!app/package-lock.json
+!app/tsconfig.json
+!app/src/
+!app/src/**
