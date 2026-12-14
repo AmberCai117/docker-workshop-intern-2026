@@ -45,8 +45,10 @@ Use `docker history docker-workshop:starter` to see which layers are big.
 
 ## 3. Optimize it
 
-`Dockerfile.optimised` and `docker-compose.optimised.yml` start as copies of
-the starter files. Leave the starter files alone and edit the optimised ones.
+`Dockerfile.optimised` uses Alpine and a multistage build. The runtime keeps
+only the compiled app and production dependencies, runs as a non-root user,
+and writes to `/app/data`. Leave the starter files unchanged so you can
+compare further changes against the same baseline.
 
 After each change, measure again and compare with the starter:
 
@@ -66,8 +68,8 @@ Things to look into:
 - **Layer order / caching:** the starter runs `COPY . .` before `npm ci`, so
   any code change reinstalls every dependency. Copy `package.json` and
   `package-lock.json` first, run `npm ci`, *then* copy the source.
-- **`.dockerignore`:** there isn't one. Keep `.git`, `node_modules`, `dist`
-  and other clutter out of the build context.
+- **`.dockerignore`:** `Dockerfile.optimised.dockerignore` limits the optimised
+  build context to its inputs without changing the starter baseline.
 - **Leftovers:** the npm cache, source code and tests all end up in the final
   image. Does the running app need any of them?
 - **Startup:** the starter runs `node` directly, which is fast. Don't make it
